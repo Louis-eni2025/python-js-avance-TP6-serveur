@@ -68,7 +68,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django_prometheus.db.backends.postgresql",
-        "URL": '',
+        "URL": os.environ.get('DB_URL', 'http://localhost:3000'),
     }
 }
 
@@ -100,7 +100,7 @@ LOGIN_URL = '/admin/login/'
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:4200',
     'http://127.0.0.1:4200',
-    os.environ.get('NODE_API_URL')
+    os.environ.get('NODE_API_URL', 'http://localhost:3000')
 ]
 
 CORS_ALLOW_HEADERS = [
