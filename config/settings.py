@@ -141,6 +141,6 @@ OAUTH2_PROVIDER = {
 CACHES = {
     'default': {
         'BACKEND': 'django_prometheus.cache.backends.filebased.FileBasedCache',
-        'LOCATION': '/var/tmp/django_cache',
+        'LOCATION': '/tmp/django_cache',
     }
 }
