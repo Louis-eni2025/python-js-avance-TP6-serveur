@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 '''
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -65,12 +68,38 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django_prometheus.db.backends.postgresql",
-        "URL": os.environ.get('DB_URL', 'http://localhost:3000'),
+DATABASE_URL = os.environ.get('DB_URL') or os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    parsed_database_url = urlsplit(DATABASE_URL)
+    database_name = unquote(parsed_database_url.path.lstrip('/'))
+    if (
+        parsed_database_url.scheme not in ('postgres', 'postgresql')
+        or not parsed_database_url.hostname
+        or not database_name
+    ):
+        raise ImproperlyConfigured('DB_URL must be a PostgreSQL connection URL.')
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django_prometheus.db.backends.postgresql',
+            'NAME': database_name,
+            'USER': unquote(parsed_database_url.username or ''),
+            'PASSWORD': unquote(parsed_database_url.password or ''),
+            'HOST': parsed_database_url.hostname,
+            'PORT': parsed_database_url.port or '',
+            'OPTIONS': {
+                key: values[-1]
+                for key, values in parse_qs(parsed_database_url.query).items()
+            },
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {
