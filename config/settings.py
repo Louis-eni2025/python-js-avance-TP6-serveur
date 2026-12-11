@@ -100,7 +100,7 @@ LOGIN_URL = '/admin/login/'
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:4200',
     'http://127.0.0.1:4200',
-    os.environ.get('FRONTEND_URL')
+    os.environ.get('NODE_API_URL')
 ]
 
 CORS_ALLOW_HEADERS = [
